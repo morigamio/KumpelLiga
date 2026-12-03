@@ -5,7 +5,7 @@ import PaperLines from '../components/sub/PaperLines';
 import SketchFrame from '../components/sub/SketchFrame';
 import Gameday from '../components/Gameday';
 import {getLeague, League} from '../api/leagues';
-import {Game, getCurrentGameday, getGamedayCount, getGamesByGameday} from '../api/games';
+import {Game, getCurrentGameday, getGamedayCount} from '../api/games';
 import {Bet, changeBet, deleteBet, doubleBet, getMyBets, placeBet, Prediction, undoubleBet} from '../api/bets';
 import HandText from '../components/sub/HandText';
 import OptionsDots from '../components/sub/OptionsDots';
@@ -16,8 +16,6 @@ const LeagueScreen = () => {
   const [activeTab, setActiveTab] = useState('Spiele');
   const [gameday, setGameday] = useState<number | null>(null);
   const [gamedayCount, setGamedayCount] = useState<number | null>(null);
-  // Every gameday loaded so far, so stepping back with the arrows needs no new request.
-  const [gamesByGameday, setGamesByGameday] = useState<Record<number, Game[]>>({});
   // My bets in this league, keyed by game id, so every card finds its own bet directly.
   const [myBetsByGame, setMyBetsByGame] = useState<Record<number, Bet>>({});
 
@@ -38,16 +36,6 @@ const LeagueScreen = () => {
     getCurrentGameday().then(setGameday).catch(() => setGameday(null));
     getGamedayCount().then(setGamedayCount).catch(() => setGamedayCount(null));
   }, []);
-
-  // Loads the games of the shown gameday, unless they were loaded before.
-  useEffect(() => {
-    if (gameday === null || gamesByGameday[gameday]) {
-      return;
-    }
-    getGamesByGameday(gameday)
-      .then(games => setGamesByGameday(loaded => ({...loaded, [gameday]: games})))
-      .catch(() => {});
-  }, [gameday]);
 
   // Tapping an odds box: no bet yet → place it, a different pick → change it, the same pick again → remove it.
   const pick = async (game: Game, prediction: Prediction) => {
@@ -127,7 +115,7 @@ const LeagueScreen = () => {
           <HandText style={styles.loadingText}>Lade Spieldaten…</HandText>
         </View>
       ) : (
-        <Gameday gameday={gameday} gamedayCount={gamedayCount} games={gamesByGameday[gameday] ?? null} myBetsByGame={myBetsByGame} onPick={pick} onDouble={toggleDouble} onChange={setGameday} />
+        <Gameday gameday={gameday} canGoBack={gameday > 1} canGoForward={gameday < gamedayCount} myBetsByGame={myBetsByGame} onPick={pick} onDouble={toggleDouble} onChange={setGameday} />
       )}
     </View>
   );
