@@ -27,6 +27,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
 
+    // ---- 400 Bad Request ----
+    @ExceptionHandler(InvalidRankingSortException.class)
+    public ResponseEntity<String> handleInvalidRankingSort(InvalidRankingSortException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+    }
+
     // ---- 403 Forbidden ----
     @ExceptionHandler(InvalidLeaguePasswordException.class)
     public ResponseEntity<Void> handleBadPassword() {

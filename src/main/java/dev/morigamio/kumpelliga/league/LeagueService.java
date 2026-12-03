@@ -83,8 +83,8 @@ class LeagueService {
     }
 
     // the ranking for a specific league is visible to its members only
-    public List<Participant> getRanking(long leagueId, String accountName) {
+    public List<Participant> getRanking(long leagueId, String sortBy, String accountName) {
         getLeague(leagueId, accountName);
-        return participantService.rankingByLeagueId(leagueId);
+        return participantService.rankingByLeagueId(leagueId, sortBy);
     }
 }

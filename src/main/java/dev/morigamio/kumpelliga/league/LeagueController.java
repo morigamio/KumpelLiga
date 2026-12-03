@@ -60,8 +60,8 @@ class LeagueController {
     }
 
     @GetMapping("/leagues/{leagueId}/ranking")
-    ResponseEntity<List<ReadParticipantDTO>> getRanking(@PathVariable String leagueId, Principal principal) {
-        List<Participant> participantsRankedByBalance = leagueService.getRanking(Long.parseLong(leagueId), principal.getName());
-        return new ResponseEntity<>(participantsRankedByBalance.stream().map(ReadParticipantDTO::from).toList(), HttpStatus.OK);
+    ResponseEntity<List<ReadParticipantDTO>> getRanking(@PathVariable String leagueId, @RequestParam(defaultValue = "total") String sortBy, Principal principal) {
+        List<Participant> ranking = leagueService.getRanking(Long.parseLong(leagueId), sortBy, principal.getName());
+        return new ResponseEntity<>(ranking.stream().map(ReadParticipantDTO::from).toList(), HttpStatus.OK);
     }
 }

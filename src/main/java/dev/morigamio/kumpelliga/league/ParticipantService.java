@@ -1,11 +1,13 @@
 package dev.morigamio.kumpelliga.league;
 
+import dev.morigamio.kumpelliga.exception.InvalidRankingSortException;
 import dev.morigamio.kumpelliga.exception.ResourceAlreadyExistsException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -43,7 +45,15 @@ public class ParticipantService {
         participantRepository.delete(participant);
     }
 
-    public List<Participant> rankingByLeagueId(long leagueId) {
-        return participantRepository.findRankingByLeagueId(leagueId, Sort.by(Sort.Direction.DESC, "balance"));
+    // "total" sorts by points, "average" by average points per paid bet.
+    // The average is computed in Java and not stored, so the database can't sort by it.
+    public List<Participant> rankingByLeagueId(long leagueId, String sortBy) {
+        return switch (sortBy) {
+            case "total" -> participantRepository.findRankingByLeagueId(leagueId, Sort.by(Sort.Direction.DESC, "balance"));
+            case "average" -> participantRepository.findRankingByLeagueId(leagueId, Sort.unsorted()).stream()
+                    .sorted(Comparator.comparing(Participant::avgWinRate).reversed())
+                    .toList();
+            default -> throw new InvalidRankingSortException(sortBy);
+        };
     }
 }
