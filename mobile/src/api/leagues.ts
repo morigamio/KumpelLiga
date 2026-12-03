@@ -21,6 +21,13 @@ export const getMyLeagues = (): Promise<League[]> => getJson<League[]>('/account
 
 export const getLeague = (id: string): Promise<League> => getJson<League>(`/leagues/${id}`);
 
+// total = sorted by points, average = sorted by average points per paid bet.
+export type RankingSort = 'total' | 'average';
+
+// The server sorts the ranking, highest first.
+export const getRanking = (leagueId: string, sortBy: RankingSort): Promise<Participant[]> =>
+  getJson<Participant[]>(`/leagues/${leagueId}/ranking?sortBy=${sortBy}`);
+
 // League names are unique, so we look the league up by name and then join it by id (like the web version).
 export const joinLeague = async (name: string, password: string): Promise<void> => {
   const found = await getJson<League[]>(`/leagues?name=${encodeURIComponent(name)}`);

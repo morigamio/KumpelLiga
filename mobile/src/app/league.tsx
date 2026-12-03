@@ -4,7 +4,8 @@ import {router, useLocalSearchParams} from 'expo-router';
 import PaperLines from '../components/sub/PaperLines';
 import SketchFrame from '../components/sub/SketchFrame';
 import Gameday from '../components/Gameday';
-import {getLeague, League} from '../api/leagues';
+import Ranking from '../components/Ranking';
+import {getLeague, League, RankingSort} from '../api/leagues';
 import {Game, getCurrentGameday, getGamedayCount} from '../api/games';
 import {Bet, changeBet, deleteBet, doubleBet, getMyBets, placeBet, Prediction, undoubleBet} from '../api/bets';
 import HandText from '../components/sub/HandText';
@@ -16,6 +17,8 @@ const LeagueScreen = () => {
   const [activeTab, setActiveTab] = useState('Spiele');
   const [gameday, setGameday] = useState<number | null>(null);
   const [gamedayCount, setGamedayCount] = useState<number | null>(null);
+  // The chosen chip of the Tabelle tab, kept here so it survives switching tabs.
+  const [rankingSort, setRankingSort] = useState<RankingSort>('total');
   // My bets in this league, keyed by game id, so every card finds its own bet directly.
   const [myBetsByGame, setMyBetsByGame] = useState<Record<number, Bet>>({});
 
@@ -107,7 +110,9 @@ const LeagueScreen = () => {
         <Pressable style={styles.tab} onPress={() => changeView('Verlauf')}>{activeTab === 'Verlauf' && <SketchFrame />}<HandText style={tabTextStyle('Verlauf')}>Verlauf</HandText></Pressable>
       </View>
 
-      {activeTab !== 'Spiele' ? (
+      {activeTab === 'Tabelle' ? (
+        <Ranking leagueId={id} sortBy={rankingSort} onSortChange={setRankingSort} />
+      ) : activeTab !== 'Spiele' ? (
         <Text style={styles.placeholder}>{activeTab}</Text>
       ) : gameday === null || gamedayCount === null ? (
         // Without gameday and gameday count there is nothing to switch between: one centered hint instead of the whole tab.
