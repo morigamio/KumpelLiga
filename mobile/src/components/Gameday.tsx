@@ -22,7 +22,7 @@ const Gameday = ({gameday, canGoBack, canGoForward, myBetsByGame, onPick, onDoub
   // null while the games of this gameday are still loading.
   const [games, setGames] = useState<Game[] | null>(null);
 
-  // Waits until the arrows have been left alone for 300 ms, so clicking through gamedays doesn't fire a request per tap.
+  // Waits until the arrows have been left alone for 150 ms, so clicking through gamedays doesn't fire a request per tap.
   // A response that arrives after the gameday has changed again is ignored, so only the chosen gameday's games are shown.
   useEffect(() => {
     setGames(null);
@@ -35,7 +35,7 @@ const Gameday = ({gameday, canGoBack, canGoForward, myBetsByGame, onPick, onDoub
           }
         })
         .catch(() => {});
-    }, 300);
+    }, 150);
     return () => {
       isCurrent = false;
       clearTimeout(timer);
