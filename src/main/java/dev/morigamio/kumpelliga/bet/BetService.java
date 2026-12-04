@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -147,6 +148,16 @@ public class BetService {
         boolean isLeagueParticipant = participantService.existsByNameAndLeagueId(name, leagueId);
         if (!isLeagueParticipant) throw new NotParticipantException();
         return betRepository.findByParticipant_League_IdAndIsPaidTrue(leagueId);
+    }
+
+    // one line per league member for the history chart, see buildRankingHistory
+    public List<ReadRankingHistoryDTO> getRankingHistory(String name, long leagueId, String metric) {
+        boolean isLeagueParticipant = participantService.existsByNameAndLeagueId(name, leagueId);
+        if (!isLeagueParticipant) throw new NotParticipantException();
+
+        Map<Long, String> namesById = new LinkedHashMap<>();
+        participantService.findByLeagueIdOrderById(leagueId).forEach(participant -> namesById.put(participant.getId(), participant.getName()));
+        return buildRankingHistory(namesById, betRepository.sumPaidWinningsPerGameday(leagueId), metric);
     }
 
     // pays out every unpaid bet whose game is finished; called by the cron job after each results sync

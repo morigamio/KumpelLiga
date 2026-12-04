@@ -28,6 +28,12 @@ class BetController {
         return new ResponseEntity<>(paidBetsByLeagueId.stream().map(ReadBetDTO::from).toList(), HttpStatus.OK);
     }
 
+    @GetMapping("/leagues/{leagueId}/ranking-history")
+    ResponseEntity<List<ReadRankingHistoryDTO>> getRankingHistory(@PathVariable String leagueId, @RequestParam(defaultValue = "total") String metric, Principal principal) {
+        List<ReadRankingHistoryDTO> rankingHistory = betService.getRankingHistory(principal.getName(), Long.parseLong(leagueId), metric);
+        return new ResponseEntity<>(rankingHistory, HttpStatus.OK);
+    }
+
     @GetMapping("/leagues/{leagueId}/bets/mine")
     ResponseEntity<List<ReadBetDTO>> getMyBetsByLeagueId(@PathVariable String leagueId, Principal principal) {
         List<Bet> myBets = betService.getMyBetsByLeagueId(principal.getName(), Long.parseLong(leagueId));

@@ -11,5 +11,7 @@ interface ParticipantRepository extends JpaRepository<Participant, Long> {
 
     List<Participant> findRankingByLeagueId(long leagueId, Sort criteria);
 
+    List<Participant> findByLeagueIdOrderById(long leagueId);
+
     boolean existsByNameAndLeagueId(String name, long leagueId);
 }

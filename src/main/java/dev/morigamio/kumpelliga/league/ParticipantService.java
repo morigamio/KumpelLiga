@@ -41,6 +41,10 @@ public class ParticipantService {
         return participantRepository.findById(participantId);
     }
 
+    public List<Participant> findByLeagueIdOrderById(long leagueId) {
+        return participantRepository.findByLeagueIdOrderById(leagueId);
+    }
+
     public void removeParticipant(Participant participant) {
         participantRepository.delete(participant);
     }
