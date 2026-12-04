@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -177,5 +178,48 @@ public class BetService {
                     return BigDecimal.ZERO;
                 });
         return bet.isDouble() ? winnings.multiply(BigDecimal.valueOf(2)) : winnings;
+    }
+
+    // Turns the per-gameday rows of sumPaidWinningsPerGameday into one line per participant.
+    // Each value is the state "so far": "total" = points up to that gameday, "average" = those points / bets up to it.
+    // A participant without a row on a gameday keeps the value of the previous gameday.
+    // Package-private and static so it can be tested without a database.
+    static List<ReadRankingHistoryDTO> buildRankingHistory(Map<Long, String> namesById, List<GamedayWinnings> rows, String metric) {
+        boolean showAverage = switch (metric) {
+            case "total" -> false;
+            case "average" -> true;
+            default -> throw new InvalidRankingSortException(metric);
+        };
+        int lastGameday = rows.stream().mapToInt(GamedayWinnings::gameDay).max().orElse(0);
+
+        Map<Long, Map<Integer, GamedayWinnings>> rowsByParticipant = new HashMap<>();
+        for (GamedayWinnings row : rows) {
+            rowsByParticipant.computeIfAbsent(row.participantId(), id -> new HashMap<>()).put(row.gameDay(), row);
+        }
+
+        List<ReadRankingHistoryDTO> history = new ArrayList<>();
+        for (Map.Entry<Long, String> participant : namesById.entrySet()) {
+            Map<Integer, GamedayWinnings> ownRows = rowsByParticipant.getOrDefault(participant.getKey(), Map.of());
+            BigDecimal points = BigDecimal.ZERO;
+            long betCount = 0;
+            List<BigDecimal> values = new ArrayList<>();
+
+            for (int gameDay = 1; gameDay <= lastGameday; gameDay++) {
+                GamedayWinnings row = ownRows.get(gameDay);
+                if (row != null) {
+                    points = points.add(row.winnings());
+                    betCount += row.betCount();
+                }
+                values.add(showAverage ? average(points, betCount) : points);
+            }
+            history.add(new ReadRankingHistoryDTO(participant.getKey(), participant.getValue(), values));
+        }
+        return history;
+    }
+
+    // same rounding as Participant.avgWinRate, so the last value matches the ranking
+    private static BigDecimal average(BigDecimal points, long betCount) {
+        if (betCount == 0) return BigDecimal.ZERO;
+        return points.divide(BigDecimal.valueOf(betCount), 2, RoundingMode.HALF_UP);
     }
 }
