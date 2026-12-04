@@ -1,10 +1,11 @@
 import {useEffect, useState} from 'react';
-import {Alert, Pressable, StyleSheet, Text, View} from 'react-native';
+import {Alert, Pressable, StyleSheet, View} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
 import PaperLines from '../components/sub/PaperLines';
 import SketchFrame from '../components/sub/SketchFrame';
 import Gameday from '../components/Gameday';
 import Ranking from '../components/Ranking';
+import RankingHistory from '../components/RankingHistory';
 import {getLeague, League, RankingSort} from '../api/leagues';
 import {Game, getCurrentGameday, getGamedayCount} from '../api/games';
 import {Bet, changeBet, deleteBet, doubleBet, getMyBets, placeBet, Prediction, undoubleBet} from '../api/bets';
@@ -17,8 +18,8 @@ const LeagueScreen = () => {
   const [activeTab, setActiveTab] = useState('Spiele');
   const [gameday, setGameday] = useState<number | null>(null);
   const [gamedayCount, setGamedayCount] = useState<number | null>(null);
-  // The chosen chip of the Tabelle tab, kept here so it survives switching tabs.
-  const [rankingSort, setRankingSort] = useState<RankingSort>('total');
+  // The chosen chip (Punkte / Ø Punkte), shared by the Tabelle and Verlauf tabs and kept here so it survives switching tabs.
+  const [selectedMetric, setSelectedMetric] = useState<RankingSort>('total');
   // My bets in this league, keyed by game id, so every card finds its own bet directly.
   const [myBetsByGame, setMyBetsByGame] = useState<Record<number, Bet>>({});
 
@@ -111,9 +112,9 @@ const LeagueScreen = () => {
       </View>
 
       {activeTab === 'Tabelle' ? (
-        <Ranking leagueId={id} sortBy={rankingSort} onSortChange={setRankingSort} />
-      ) : activeTab !== 'Spiele' ? (
-        <Text style={styles.placeholder}>{activeTab}</Text>
+        <Ranking leagueId={id} sortBy={selectedMetric} onSortChange={setSelectedMetric} />
+      ) : activeTab === 'Verlauf' ? (
+        <RankingHistory leagueId={id} metric={selectedMetric} onMetricChange={setSelectedMetric} />
       ) : gameday === null || gamedayCount === null ? (
         // Without gameday and gameday count there is nothing to switch between: one centered hint instead of the whole tab.
         <View style={styles.loading}>
@@ -209,12 +210,6 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 24,
-    color: '#5a5850',
-  },
-  placeholder: {
-    marginTop: 20,
-    fontFamily: 'Nunito_400Regular',
-    fontSize: 15,
     color: '#5a5850',
   },
 });

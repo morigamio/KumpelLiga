@@ -1,10 +1,10 @@
 import {useEffect, useState} from 'react';
-import {Pressable, ScrollView, StyleSheet, View} from 'react-native';
+import {ScrollView, StyleSheet, View} from 'react-native';
 import {getRanking, Participant, RankingSort} from '../api/leagues';
 import {getMyName} from '../api/account';
 import HandText from './sub/HandText';
-import SketchFrame from './sub/SketchFrame';
 import Highlighter from './sub/Highlighter';
+import MetricChips from './sub/MetricChips';
 
 type Props = {
   leagueId: string;
@@ -12,11 +12,6 @@ type Props = {
   sortBy: RankingSort;
   onSortChange: (sortBy: RankingSort) => void;
 };
-
-const CHIPS: {sortBy: RankingSort; label: string}[] = [
-  {sortBy: 'total', label: 'Punkte'},
-  {sortBy: 'average', label: 'Ø Punkte'},
-];
 
 const valueOf = (participant: Participant, sortBy: RankingSort) =>
   sortBy === 'total' ? participant.balance : participant.avgWinRate;
@@ -65,14 +60,7 @@ const Ranking = ({leagueId, sortBy, onSortChange}: Props) => {
 
   return (
     <View style={styles.ranking}>
-      <View style={styles.chips}>
-        {CHIPS.map(chip => (
-          <Pressable key={chip.sortBy} style={styles.chip} onPress={() => onSortChange(chip.sortBy)}>
-            {sortBy === chip.sortBy && <SketchFrame />}
-            <HandText style={[styles.chipText, sortBy === chip.sortBy && styles.activeChipText]}>{chip.label}</HandText>
-          </Pressable>
-        ))}
-      </View>
+      <MetricChips selected={sortBy} onSelect={onSortChange} />
 
       {ranking === null ? (
         <View style={styles.loading}>
@@ -98,24 +86,6 @@ const Ranking = ({leagueId, sortBy, onSortChange}: Props) => {
 const styles = StyleSheet.create({
   ranking: {
     flex: 1,
-  },
-  chips: {
-    marginTop: 16,
-    flexDirection: 'row',
-    gap: 10,
-  },
-  chip: {
-    height: 38,
-    paddingHorizontal: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  chipText: {
-    fontSize: 21,
-    color: '#9a978d',
-  },
-  activeChipText: {
-    color: '#26262b',
   },
   loading: {
     position: 'absolute',
