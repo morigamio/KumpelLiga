@@ -18,7 +18,6 @@ const TEXTS = {
   create: {title: 'Liga gründen', button: 'Gründen'},
 };
 
-// Floating window at the bottom with league name + password, for joining or creating a league.
 const LeagueSheet = ({mode, onClose, onDone}: Props) => {
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');

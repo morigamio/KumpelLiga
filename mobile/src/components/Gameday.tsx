@@ -16,9 +16,7 @@ type Props = {
   onChange: (gameday: number) => void;
 };
 
-// One Gameday: a switcher row to step between gamedays, then all games to that gameday as card components.
 const Gameday = ({gameday, games, canGoBack, canGoForward, myBetsByGame, onPick, onDouble, onChange}: Props) => {
-  // My 2x is used up once the game carrying it has kicked off. Derived on every render, so it can't go stale.
   const isDoubleUsed = (games ?? []).some(game =>
     myBetsByGame[game.id]?.isDouble && new Date(game.matchTime).getTime() <= Date.now());
 

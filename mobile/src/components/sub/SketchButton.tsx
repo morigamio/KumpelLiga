@@ -8,7 +8,6 @@ type Props = {
   disabled?: boolean;
 };
 
-// Big hand-drawn button: primary = green filled, secondary = paper with ink border.
 const SketchButton = ({title, onPress, variant = 'primary', disabled = false}: Props) => {
   const isPrimary = variant === 'primary';
   return (

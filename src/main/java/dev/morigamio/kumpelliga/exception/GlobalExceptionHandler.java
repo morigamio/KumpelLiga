@@ -13,27 +13,21 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 public class GlobalExceptionHandler {
 
 
-    // ---- 404 Not Found ----
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<String> handleResourceNotFound(ResourceNotFoundException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
     }
 
-    // Missing static resource (e.g. the browser's automatic /favicon.ico request):
-    // a normal 404, NOT a server error — handled explicitly so it doesn't fall into
-    // the Exception catch-all below and get logged as an unexpected error.
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<Void> handleNoStaticResource() {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
 
-    // ---- 400 Bad Request ----
     @ExceptionHandler(InvalidRankingSortException.class)
     public ResponseEntity<String> handleInvalidRankingSort(InvalidRankingSortException e) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
     }
 
-    // ---- 403 Forbidden ----
     @ExceptionHandler(InvalidLeaguePasswordException.class)
     public ResponseEntity<Void> handleBadPassword() {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -49,16 +43,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
     }
 
-    // ---- 401 Unauthorized ----
-    // Failed login / bad or missing credentials (e.g. BadCredentialsException from
-    // authenticate()): an expected outcome, not a server error. Generic 401, no body,
-    // so we don't reveal whether the username or the password was wrong.
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<Void> handleAuthentication() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 
-    // ---- 409 Conflict ----
     @ExceptionHandler(BetAlreadyExistsException.class)
     public ResponseEntity<String> handleBetAlreadyExists() {
         return ResponseEntity.status(HttpStatus.CONFLICT).body("Bet already exists for this participant");
@@ -94,10 +83,9 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
     }
 
-    // ---- 500 Unexpected: this is a REAL problem, log loudly with stack trace ----
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> handleUnexpected(Exception e) {
-        log.error("Unexpected error", e); // full stack trace in logs
+        log.error("Unexpected error", e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Something went wrong on our side, I am sorry ...");
     }
 }

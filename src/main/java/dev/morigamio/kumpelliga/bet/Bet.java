@@ -21,11 +21,11 @@ class Bet {
     private Long id;
 
     @ManyToOne
-    private Game game;// one bet out of many is for one game
+    private Game game;
 
     @ManyToOne
     @OnDelete(action = OnDeleteAction.CASCADE)
-    private Participant participant; // one bet out of many has only one owner
+    private Participant participant;
 
     private String prediction;
     private float stake;
@@ -43,7 +43,6 @@ class Bet {
         this.isPaid = false;
     }
 
-    // a bet belongs to whoever owns its participant
     public boolean isOwnedBy(String accountName) {
         return participant.isOwnedBy(accountName);
     }

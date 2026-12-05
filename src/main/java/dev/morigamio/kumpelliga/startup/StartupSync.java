@@ -19,7 +19,7 @@ class StartupSync {
 
     @EventListener(ApplicationReadyEvent.class)
     public void onStartup() {
-        gameService.syncGames();   // must run first — odds links to games
-        oddsService.syncOdds();    // depends on games existing
+        gameService.syncGames();
+        oddsService.syncOdds();
     }
 }

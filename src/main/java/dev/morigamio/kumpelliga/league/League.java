@@ -18,13 +18,13 @@ public class League {
     @Column(unique = true)
     private String name;
 
-    private String password; // in case the owner wants to make the league private
+    private String password;
 
     @ManyToOne
-    private Account admin; // one league out of many has only one owner
+    private Account admin;
 
     @OneToMany(mappedBy = "league", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Participant> participants; // each league can have many participants
+    private List<Participant> participants;
 
     protected League(){}
 
@@ -33,7 +33,7 @@ public class League {
         this.admin = admin;
         this.password = password;
         this.participants = new ArrayList<>();
-        this.participants.add(new Participant(admin, this)); // admin of the league is also participant
+        this.participants.add(new Participant(admin, this));
     }
 
     public boolean hasParticipant(long participantId){

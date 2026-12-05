@@ -44,7 +44,6 @@ class LeagueService {
         return participantService.addParticipant(new Participant(account, league));
     }
 
-    // the admin can never leave, only delete the league by calling deleteLeague
     public void leaveLeague(long participantId, String accountName) {
         Participant participant = participantService.findById(participantId)
                 .orElseThrow(() -> new ResourceNotFoundException(Participant.class, participantId));
@@ -54,7 +53,6 @@ class LeagueService {
         participantService.removeParticipant(participant);
     }
 
-    // only the admin of a league may delete it
     public void deleteLeague(long leagueId, String accountName) {
         League league = leagueRepository.findById(leagueId).orElseThrow(() -> new ResourceNotFoundException(League.class, leagueId));
         boolean isAdmin = accountName.equals(league.getAdmin().getName());
@@ -74,7 +72,6 @@ class LeagueService {
         return leagueRepository.findByParticipantsAccountName(accountName);
     }
 
-    // a specific league is visible to its members only
     public League getLeague(long leagueId, String accountName) {
         League league = leagueRepository.findById(leagueId).orElseThrow(() -> new ResourceNotFoundException(League.class, leagueId));
         boolean isParticipant = participantService.existsByNameAndLeagueId(accountName, leagueId);
@@ -82,7 +79,6 @@ class LeagueService {
         return league;
     }
 
-    // the ranking for a specific league is visible to its members only
     public List<Participant> getRanking(long leagueId, String sortBy, String accountName) {
         getLeague(leagueId, accountName);
         return participantService.rankingByLeagueId(leagueId, sortBy);

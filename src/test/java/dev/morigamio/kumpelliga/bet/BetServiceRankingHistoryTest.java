@@ -12,9 +12,6 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-// Anna (7) wins 3 points with 2 bets on gameday 1 and 5 points with 1 bet on gameday 2.
-// Ben (9) wins 2 points with 1 bet on gameday 1 and does not bet on gameday 2.
-// Carla (11) never bets.
 class BetServiceRankingHistoryTest {
 
     private final Map<Long, String> namesById = new LinkedHashMap<>(Map.of(7L, "Anna", 9L, "Ben", 11L, "Carla"));
@@ -62,7 +59,6 @@ class BetServiceRankingHistoryTest {
         return byName;
     }
 
-    // compares numbers by value, so 8 equals 8.00
     private void assertValues(List<BigDecimal> actual, String... expected) {
         assertThat(actual)
                 .usingElementComparator(BigDecimal::compareTo)

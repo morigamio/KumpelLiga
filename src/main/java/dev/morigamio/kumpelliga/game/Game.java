@@ -26,7 +26,6 @@ public class Game {
     protected Game() {
     }
 
-    // match times are stored as German local time, so "now" has to be German time as well
     public boolean hasStarted() {
         return !matchTime.isAfter(LocalDateTime.now(ZoneId.of("Europe/Berlin")));
     }

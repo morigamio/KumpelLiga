@@ -20,7 +20,6 @@ public class ParticipantService {
         this.participantRepository = participantRepository;
     }
 
-    // an account can join a league only once (unique constraint on account + league)
     public Participant addParticipant(Participant participant) {
         try {
             return participantRepository.saveAndFlush(participant);
@@ -49,8 +48,6 @@ public class ParticipantService {
         participantRepository.delete(participant);
     }
 
-    // "total" sorts by points, "average" by average points per paid bet.
-    // The average is computed in Java and not stored, so the database can't sort by it.
     public List<Participant> rankingByLeagueId(long leagueId, String sortBy) {
         return switch (sortBy) {
             case "total" -> participantRepository.findRankingByLeagueId(leagueId, Sort.by(Sort.Direction.DESC, "balance"));

@@ -49,7 +49,6 @@ class JwtUtils {
             Jwts.parser().verifyWith(key).build().parseSignedClaims(token);
             return true;
         } catch (ExpiredJwtException e) {
-            // expired tokens are normal (user just has to log in again), so no warning for them
             log.debug("JWT expired: {}", e.getMessage());
         } catch (Exception e) {
             log.warn("JWT validation error: {}", e.getMessage());

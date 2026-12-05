@@ -17,7 +17,6 @@ import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
 
-// receives live game updates from the OpenLigaDB MQTT broker
 @Component
 @Slf4j
 @ConditionalOnProperty(name = "gamedata.provider", havingValue = "openLigaDb")
@@ -25,7 +24,7 @@ class MQTTSubscriber implements MqttCallbackExtended {
     private static final int QOS = 1;
 
     private final String brokerUrl;
-    private final String clientId; // fixed per environment, so the broker can keep the session
+    private final String clientId;
     private MqttAsyncClient client;
 
     MQTTSubscriber(@Value("${mqtt.broker-url}") String brokerUrl, @Value("${mqtt.client-id}") String clientId) {
@@ -40,19 +39,18 @@ class MQTTSubscriber implements MqttCallbackExtended {
             client.setCallback(this);
             MqttConnectOptions options = new MqttConnectOptions();
             options.setAutomaticReconnect(true);
-            options.setCleanSession(false); // persistent session: the broker keeps messages missed while we were offline
+            options.setCleanSession(false);
             client.connect(options).waitForCompletion();
         } catch (MqttException e) {
             log.error("Connecting to MQTT broker %s failed".formatted(brokerUrl), e);
         }
     }
 
-    // called after the first connect and after every automatic reconnect, because subscriptions are lost on reconnect
     @Override
     public void connectComplete(boolean reconnect, String serverURI) {
         String topic = buildTopic();
         try {
-            client.subscribe(topic, QOS); // not waiting here, blocking inside a Paho callback can deadlock
+            client.subscribe(topic, QOS);
             log.info("%s to MQTT broker %s, subscribing to %s".formatted(reconnect ? "Reconnected" : "Connected", serverURI, topic));
         } catch (MqttException e) {
             log.error("Subscribing to MQTT topic %s failed".formatted(topic), e);
@@ -72,7 +70,6 @@ class MQTTSubscriber implements MqttCallbackExtended {
 
     @Override
     public void deliveryComplete(IMqttDeliveryToken token) {
-        // only relevant for publishing, which we never do
     }
 
     @PreDestroy

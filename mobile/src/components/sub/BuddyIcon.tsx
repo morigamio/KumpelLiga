@@ -5,7 +5,6 @@ type Props = {
   color?: string;
 };
 
-// One buddy from the login doodle (head, face, shoulders), as a small icon.
 const BuddyIcon = ({size = 22, color = '#5a5850'}: Props) => {
   return (
     <Svg width={size * 0.66} height={size} viewBox="34 16 82 128" fill="none" stroke={color} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round">

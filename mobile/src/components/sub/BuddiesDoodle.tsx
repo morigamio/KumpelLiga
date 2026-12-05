@@ -2,7 +2,6 @@ import Svg, {G, Path} from 'react-native-svg';
 
 const INK = '#26262b';
 
-// Two doodled buddies above the KumpelLiga title.
 const BuddiesDoodle = () => {
   return (
     <Svg width={172} height={141} viewBox="35 15 165 135" style={{alignSelf: 'center'}} fill="none" strokeLinecap="round" strokeLinejoin="round">

@@ -7,7 +7,6 @@ type Props = {
   secure?: boolean;
 };
 
-// A text input in a hand-drawn box, like the league cards.
 const SketchField = ({value, onChangeText, placeholder, secure = false}: Props) => {
   return (
     <View style={styles.field}>
@@ -42,8 +41,6 @@ const styles = StyleSheet.create({
     fontSize: 17,
     color: '#26262b',
   },
-  // While the field is empty, the placeholder shows in handwriting. React Native has no separate
-  // placeholder font, so we switch the whole input's font as long as nothing is typed.
   placeholder: {
     fontFamily: 'Caveat_700Bold',
     fontSize: 22,

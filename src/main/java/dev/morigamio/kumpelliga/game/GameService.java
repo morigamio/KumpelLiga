@@ -57,7 +57,6 @@ public class GameService {
                 game.setFinished(data.matchFinished());
                 games.add(game);
 
-                // if next game day is reached, store latest update timestamp and reset the variable for next gameday
                 int currentGameDay = data.gameDay();
                 if (previousGameDay != 0 && currentGameDay != previousGameDay) {
                     gamePersistence.storeGameDay(new GameDay(previousGameDay, updateTimeStamp));
@@ -65,11 +64,9 @@ public class GameService {
                 }
                 previousGameDay = currentGameDay;
 
-                // update latest update timestamp
                 boolean isTimeStampNewer = data.updateTimeStamp().isAfter(updateTimeStamp);
                 if (isTimeStampNewer) updateTimeStamp = data.updateTimeStamp();
             }
-            // store latest update timestamp for last gameday
             if (previousGameDay != 0) {
                 gamePersistence.storeGameDay(new GameDay(previousGameDay, updateTimeStamp));
             }
@@ -108,7 +105,6 @@ public class GameService {
                 game.setFinished(data.matchFinished());
                 games.add(game);
 
-                // update latest retrieval timestamp
                 boolean isTimeStampNewer = data.updateTimeStamp().isAfter(updateTimeStamp);
                 if (isTimeStampNewer) updateTimeStamp = data.updateTimeStamp();
             }
@@ -128,7 +124,6 @@ public class GameService {
         return oldTimeStamp.equals(newTimeStamp);
     }
 
-    /** The gameday of the earliest unfinished game; once the season is over, the last gameday. */
     public int getCurrentGameDay() {
         return gamePersistence.findFirstUnfinishedGame()
                 .map(Game::getGameDay)

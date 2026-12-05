@@ -36,21 +36,17 @@ public class BetService {
 
     @Transactional
     public Bet registerBet(String leagueId, Long gameId, String name, String prediction) {
-        // check if this user is a participant in that league
         Participant participant = participantService
                 .findByNameAndLeagueId(name, Long.parseLong(leagueId))
                 .orElseThrow(NotParticipantException::new);
 
         Game game = gameService.getGameById(gameId).orElseThrow(GameNotBettableException::new);
 
-        // betting closes at kickoff
         if (game.hasStarted()) throw new GameHasStartedException();
 
-        // check for a bet from this participant for this game
         boolean alreadyExists = betRepository.existsByParticipantIdAndGameId(participant.getId(), gameId);
         if (alreadyExists) throw new BetAlreadyExistsException();
 
-        // store bet in db table
         Bet bet = new Bet(game, participant, prediction);
         betRepository.save(bet);
         return bet;
@@ -60,7 +56,6 @@ public class BetService {
     public Bet updateBet(String name, Long betId, String prediction) {
         Bet bet = validateEditableBet(name, betId);
 
-        // update bet according to new values
         bet.setPrediction(prediction);
         betRepository.save(bet);
         return bet;
@@ -74,7 +69,6 @@ public class BetService {
 
         List<Bet> gameDayBets = betRepository.findByParticipantAndGame_GameDay(participant, gameDay);
 
-        // was there a double bet for finished game already -> no double bet left for this gameday
         if (isDoubleAlreadyUsed(gameDayBets)) throw new DoubleBetAlreadyUsedException();
 
         gameDayBets.forEach(b -> b.setDouble(b.getId().equals(betId)));
@@ -89,7 +83,6 @@ public class BetService {
 
         List<Bet> gameDayBets = betRepository.findByParticipantAndGame_GameDay(participant, gameDay);
 
-        // if the double bet was already used, there is no modification possible for other bets, since it would mess with the logic for updating to doubles
         if (isDoubleAlreadyUsed(gameDayBets)) throw new DoubleBetAlreadyUsedException();
 
         gameDayBets.forEach(b -> b.setDouble(false));
@@ -111,7 +104,6 @@ public class BetService {
         return unpaidBetsByGameId;
     }
 
-    // only the owner of a participant may see its bets, open ones included
     public List<Bet> getBetsByParticipantId(String name, long participantId) {
         Participant participant = participantService.findById(participantId)
                 .orElseThrow(() -> new ResourceNotFoundException(Participant.class, participantId));
@@ -119,7 +111,6 @@ public class BetService {
         return betRepository.findByParticipantId(participantId);
     }
 
-    // the participant name equals the account name, so the token alone tells us whose bets these are
     public List<Bet> getMyBetsByLeagueId(String name, long leagueId) {
         Participant participant = participantService.findByNameAndLeagueId(name, leagueId).orElseThrow(NotParticipantException::new);
         return betRepository.findByParticipantId(participant.getId());
@@ -131,7 +122,6 @@ public class BetService {
         return bet;
     }
 
-    // only the owner may change a bet, and only until the game kicks off
     private Bet validateEditableBet(String name, Long betId) {
         Bet bet = validateBetOwner(name, betId);
         if (bet.getGame().hasStarted()) throw new GameHasStartedException();
@@ -143,14 +133,12 @@ public class BetService {
                 .anyMatch(b -> b.isDouble() && b.getGame().hasStarted());
     }
 
-    // settled bets of a league are visible to its members only
     public List<Bet> getPaidBetsByLeagueId(String name, long leagueId) {
         boolean isLeagueParticipant = participantService.existsByNameAndLeagueId(name, leagueId);
         if (!isLeagueParticipant) throw new NotParticipantException();
         return betRepository.findByParticipant_League_IdAndIsPaidTrue(leagueId);
     }
 
-    // one line per league member for the history chart, see buildRankingHistory
     public List<ReadRankingHistoryDTO> getRankingHistory(String name, long leagueId, String metric) {
         boolean isLeagueParticipant = participantService.existsByNameAndLeagueId(name, leagueId);
         if (!isLeagueParticipant) throw new NotParticipantException();
@@ -160,7 +148,6 @@ public class BetService {
         return buildRankingHistory(namesById, betRepository.sumPaidWinningsPerGameday(leagueId), metric);
     }
 
-    // pays out every unpaid bet whose game is finished; called by the cron job after each results sync
     @Transactional
     public void payoutBets() {
         try {
@@ -191,10 +178,6 @@ public class BetService {
         return bet.isDouble() ? winnings.multiply(BigDecimal.valueOf(2)) : winnings;
     }
 
-    // Turns the per-gameday rows of sumPaidWinningsPerGameday into one line per participant.
-    // Each value is the state "so far": "total" = points up to that gameday, "average" = those points / bets up to it.
-    // A participant without a row on a gameday keeps the value of the previous gameday.
-    // Package-private and static so it can be tested without a database.
     static List<ReadRankingHistoryDTO> buildRankingHistory(Map<Long, String> namesById, List<GamedayWinnings> rows, String metric) {
         boolean showAverage = switch (metric) {
             case "total" -> false;
@@ -228,7 +211,6 @@ public class BetService {
         return history;
     }
 
-    // same rounding as Participant.avgWinRate, so the last value matches the ranking
     private static BigDecimal average(BigDecimal points, long betCount) {
         if (betCount == 0) return BigDecimal.ZERO;
         return points.divide(BigDecimal.valueOf(betCount), 2, RoundingMode.HALF_UP);

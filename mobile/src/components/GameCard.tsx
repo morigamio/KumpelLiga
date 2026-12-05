@@ -12,15 +12,12 @@ import Highlighter from './sub/Highlighter';
 type Props = {
   game: Game;
   index: number;
-  // My bet on this game, if I placed one.
   bet: Bet | undefined;
-  // True once the game carrying my 2x of this gameday has kicked off: then 2x can't move anymore.
   isDoubleUsed: boolean;
   onPick: (game: Game, prediction: Prediction) => Promise<void>;
   onDouble: (game: Game) => Promise<void>;
 };
 
-// Slightly different corners per card, like the league cards on Home.
 const WOBBLES = [
   {borderTopLeftRadius: 18, borderTopRightRadius: 12, borderBottomRightRadius: 20, borderBottomLeftRadius: 14},
   {borderTopLeftRadius: 12, borderTopRightRadius: 20, borderBottomRightRadius: 14, borderBottomLeftRadius: 18},
@@ -29,41 +26,31 @@ const WOBBLES = [
 
 const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 
-// "Sa 18.10. · 15:30"
 const formatKickoff = (matchTime: string) => {
   const date = new Date(matchTime);
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${WEEKDAYS[date.getDay()]} ${pad(date.getDate())}.${pad(date.getMonth() + 1)}. · ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
-// German decimal comma, like the web app.
 const formatOdds = (odds: number) => odds.toFixed(2).replace('.', ',');
 
-// From this many points on (2x included), the smiley gets star eyes.
 const BIG_WIN = 10;
 
 const GREEN = '#2f6f4f';
 const RED = '#b8322a';
 
-// One game: kickoff, both teams with "vs" or the score, and the three odds.
 const GameCard = ({game, index, bet, isDoubleUsed, onPick, onDouble}: Props) => {
-  // True while a bet request is running, so a second tap can't send a second request.
   const [busy, setBusy] = useState(false);
   const hasStarted = new Date(game.matchTime).getTime() <= Date.now();
   const isLive = hasStarted && !game.isFinished;
   const hasOdds = game.oddsHome > 0 || game.oddsDraw > 0 || game.oddsAway > 0;
 
-  // The game that got my 2x keeps its marked tag, even after kickoff.
   const isDouble = bet?.isDouble ?? false;
-  // Once 2x can't change anymore, the tag fades like a finished card: my 2x from kickoff on,
-  // all other tags as soon as the gameday's 2x is used up. Finished cards fade as a whole already.
   const doubleFaded = !game.isFinished && (isDouble ? hasStarted : isDoubleUsed);
 
-  // Once my bet is settled, the team I picked gets circled: green if I won, red if I lost. A draw pick has no team to circle.
   const isSettled = game.isFinished && bet !== undefined && bet.winnings !== null;
   const ringColor = isSettled && bet!.winnings! > 0 ? GREEN : RED;
 
-  // Points line under the score: "+3,70", for a won 2x bet the odds with "2x" in front ("+2x1,85"), "+0" when lost.
   const won = isSettled && bet!.winnings! > 0;
   const pickedOdds = bet?.prediction === 'homeTeam' ? game.oddsHome : bet?.prediction === 'awayTeam' ? game.oddsAway : game.oddsDraw;
   const points = !won ? '+0' : bet!.isDouble ? `+2x${formatOdds(pickedOdds)}` : `+${formatOdds(bet!.winnings!)}`;
@@ -75,7 +62,6 @@ const GameCard = ({game, index, bet, isDoubleUsed, onPick, onDouble}: Props) => 
     {prediction: 'awayTeam', odds: game.oddsAway},
   ];
 
-  // Runs one bet request at a time: odds and 2x tag stay blocked until it is done.
   const run = async (request: () => Promise<void>) => {
     setBusy(true);
     try {
@@ -85,13 +71,11 @@ const GameCard = ({game, index, bet, isDoubleUsed, onPick, onDouble}: Props) => 
     }
   };
 
-  // 2x needs a bet on a game that hasn't started, and only while the gameday's 2x isn't used up.
   const canTapDouble = bet !== undefined && !hasStarted && !isDoubleUsed && !busy;
 
   return (
     <View style={[styles.card, WOBBLES[index % WOBBLES.length], game.isFinished && styles.finished]}>
       <View style={styles.top}>
-        {/* While the game runs, "Live" takes the place of the kickoff; the right side stays free for tags like 2x. */}
         {isLive ? (
           <View style={styles.liveMark}>
             <LiveDot />
@@ -130,13 +114,10 @@ const GameCard = ({game, index, bet, isDoubleUsed, onPick, onDouble}: Props) => 
         </View>
       )}
 
-      {/* Once the game is over there is nothing left to bet on. */}
       {game.isFinished ? null : hasOdds ? (
         <View style={[styles.odds, hasStarted && styles.oddsClosed]}>
           {outcomes.map(outcome => (
-            // Betting closes at kickoff.
             <Pressable key={outcome.prediction} style={styles.option} disabled={hasStarted || busy} onPress={() => run(() => onPick(game, outcome.prediction))}>
-              {/* My pick gets a light green highlighter swipe behind the odds. */}
               {bet?.prediction === outcome.prediction && <Highlighter color="rgba(186, 224, 140, 0.75)" style={styles.highlighter} />}
               <Text style={styles.optionOdds}>{formatOdds(outcome.odds)}</Text>
             </Pressable>
@@ -157,7 +138,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#26262b',
   },
-  // Past games fade back a little, so the open ones stand out.
   finished: {
     opacity: 0.55,
   },
@@ -240,7 +220,6 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 9,
     borderBottomLeftRadius: 7,
   },
-  // Betting is closed once the game has started: the odds stay visible, but fade back.
   oddsClosed: {
     opacity: 0.5,
   },

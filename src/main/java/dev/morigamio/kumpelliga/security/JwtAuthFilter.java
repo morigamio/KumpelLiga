@@ -52,11 +52,9 @@ class JwtAuthFilter extends OncePerRequestFilter {
                         .setAuthentication(authenticationToken);
             }
         } catch (Exception e) {
-            // Invalid/expired token, or a user that no longer exists (create-drop reset):
-            // routine, not an error. Leave the request unauthenticated and move on.
             log.debug("Could not authenticate request from token: {}", e.getMessage());
         }
-        filterChain.doFilter(request, response); // needed for the next filter in the chain
+        filterChain.doFilter(request, response);
     }
 
     private String parseJwt(HttpServletRequest request) {

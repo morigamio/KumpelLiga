@@ -5,7 +5,6 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-// Blue hand-drawn crown: marks a league you own.
 const Crown = ({style}: Props) => (
   <Svg style={style} width={30} height={20} viewBox="0 0 30 20" fill="none">
     <Path

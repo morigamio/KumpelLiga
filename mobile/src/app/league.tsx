@@ -19,31 +19,25 @@ const LeagueScreen = () => {
   const [activeTab, setActiveTab] = useState('Spiele');
   const [gameday, setGameday] = useState<number | null>(null);
   const [gamedayCount, setGamedayCount] = useState<number | null>(null);
-  // The chosen chip (Punkte / Ø Punkte), shared by the Tabelle and Verlauf tabs and kept here so it survives switching tabs.
   const [selectedMetric, setSelectedMetric] = useState<RankingSort>('total');
-  // My bets in this league, keyed by game id, so every card finds its own bet directly.
   const [myBetsByGame, setMyBetsByGame] = useState<Record<number, Bet>>({});
   const {games, ranking, history, myName} = useLeagueData(id, activeTab, gameday, selectedMetric);
 
-  // Loads the league once when the screen opens (and again if the id changes).
   useEffect(() => {
     getLeague(id).then(setLeague).catch(() => setLeague(null));
   }, [id]);
 
-  // Loads all my bets of this league once; later changes come back from the bet requests themselves.
   useEffect(() => {
     getMyBets(id)
       .then(bets => setMyBetsByGame(Object.fromEntries(bets.map(bet => [bet.gameId, bet]))))
       .catch(() => setMyBetsByGame({}));
   }, [id]);
 
-  // The Spiele tab starts at the current gameday.
   useEffect(() => {
     getCurrentGameday().then(setGameday).catch(() => setGameday(null));
     getGamedayCount().then(setGamedayCount).catch(() => setGamedayCount(null));
   }, []);
 
-  // Tapping an odds box: no bet yet → place it, a different pick → change it, the same pick again → remove it.
   const pick = async (game: Game, prediction: Prediction) => {
     const existing = myBetsByGame[game.id];
     try {
@@ -65,8 +59,6 @@ const LeagueScreen = () => {
     }
   };
 
-  // Tapping the 2x tag: sets 2x on this game's bet, or removes it if it is already there.
-  // The server answers with all my bets of that gameday, so the 2x that moved away is updated too.
   const toggleDouble = async (game: Game) => {
     const existing = myBetsByGame[game.id];
     if (!existing) {
@@ -84,7 +76,6 @@ const LeagueScreen = () => {
     setActiveTab(view);
   };
 
-  // The active tab gets a hand-drawn frame and dark ink, the others stay gray.
   const tabTextStyle = (view: string) => [styles.tabText, activeTab === view && styles.activeTabText];
 
   return (

@@ -4,13 +4,10 @@ import Svg, {Path} from 'react-native-svg';
 
 type Props = {
   color: string;
-  // Slight tilt in degrees, so not every ring sits perfectly straight.
   tilt?: number;
   children: ReactNode;
 };
 
-// A pen ring around (w × h): slightly uneven, and the stroke ends a bit past its start,
-// like a circle drawn in one go.
 const ringPath = (w: number, h: number) => {
   const cx = w / 2;
   const cy = h / 2;
@@ -26,7 +23,6 @@ const ringPath = (w: number, h: number) => {
   ].join(' ');
 };
 
-// Draws a hand-drawn ring around its content. The content is measured first, so the ring fits any text length.
 const SketchRing = ({color, tilt = 0, children}: Props) => {
   const [size, setSize] = useState<{w: number; h: number} | null>(null);
 
@@ -46,7 +42,6 @@ const SketchRing = ({color, tilt = 0, children}: Props) => {
 };
 
 const styles = StyleSheet.create({
-  // Room for the ring around the content; the negative margins keep the surrounding layout as if there was no ring.
   ring: {
     paddingVertical: 5,
     paddingHorizontal: 12,

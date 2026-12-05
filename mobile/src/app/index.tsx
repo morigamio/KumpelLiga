@@ -16,8 +16,6 @@ const LoginScreen = () => {
   const [busy, setBusy] = useState(false);
   const [checkingToken, setCheckingToken] = useState(true);
 
-  // Auto-login: if a token is already saved, skip the form and go straight to Home.
-  // Whether the token is still valid is checked by Home (a 401 sends us back here).
   useEffect(() => {
     const check = async () => {
       if (await getToken()) {
@@ -50,7 +48,6 @@ const LoginScreen = () => {
     }
   };
 
-  // Blank paper while we look for a token, so the login form doesn't flash up before the redirect.
   if (checkingToken) {
     return <View style={styles.screen} />;
   }

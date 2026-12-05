@@ -38,7 +38,6 @@ public class OddsService {
         return oddsPersistence.findByGameId(gameId);
     }
 
-    // the odds that pay out if this prediction wins; empty for an unknown prediction
     public Optional<BigDecimal> getOddsForPrediction(Long gameId, String prediction) {
         Odds odds = oddsPersistence.findByGameId(gameId).orElseThrow();
         return switch (prediction) {
@@ -59,7 +58,6 @@ public class OddsService {
                     log.error("Can not find game with homeTeam: %s and awayTeam: %s".formatted(data.homeTeam(), data.awayTeam()));
                     continue;
                 }
-                // odds are frozen at kickoff: the API also delivers live odds, which must not overwrite the ones people bet on
                 if (optGame.get().hasStarted()) continue;
                 Odds odd = oddsPersistence.findByGameId(optGame.get().getId()).orElse(new Odds());
                 odd.setGame(optGame.get());

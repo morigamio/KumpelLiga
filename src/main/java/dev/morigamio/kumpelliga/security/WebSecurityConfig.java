@@ -23,8 +23,6 @@ class WebSecurityConfig {
         this.unauthorizedHandler = unauthorizedHandler;
     }
 
-    // the filter comes in as a method parameter, not via the constructor: the filter needs AccountService,
-    // which needs the PasswordEncoder defined in this class, so constructor injection would form a bean cycle
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter) {
         http

@@ -21,9 +21,6 @@ class GameController {
         this.oddsService = oddsService;
     }
 
-    /**
-     * All games, or only those of one matchday when ?gameDay=N is given (used for live polling).
-     */
     @GetMapping("/games")
     ResponseEntity<List<GameDTO>> getGames(@RequestParam(required = false) Integer gameDay) {
         List<Game> games = gameDay == null ? gameService.getGames() : gameService.getGamesByGameDay(gameDay);

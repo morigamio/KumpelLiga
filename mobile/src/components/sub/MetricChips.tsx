@@ -13,7 +13,6 @@ const CHIPS: {metric: RankingSort; label: string}[] = [
   {metric: 'average', label: 'Ø Punkte'},
 ];
 
-// The two chips Punkte / Ø Punkte above the Tabelle and the Verlauf; the chosen one gets a hand-drawn frame.
 const MetricChips = ({selected, onSelect}: Props) => (
   <View style={styles.chips}>
     {CHIPS.map(chip => (

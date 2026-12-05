@@ -46,7 +46,6 @@ class BetController {
                 leagueId,
                 Long.parseLong(gameId),
                 principal.getName(),
-                //data.stake(),
                 data.prediction()
         );
         return new ResponseEntity<>(ReadBetDTO.from(bet), HttpStatus.CREATED);
@@ -58,7 +57,6 @@ class BetController {
                 principal.getName(),
                 Long.parseLong(betId),
                 data.prediction()
-                //data.stake()
         );
         return new ResponseEntity<>(ReadBetDTO.from(bet), HttpStatus.OK);
     }

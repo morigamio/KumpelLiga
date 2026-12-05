@@ -6,11 +6,6 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * This is a wrapper class for the Game Repository.
- * The reason this class exists are the @Transactional annotations, which can not be called within the game service or otherwise
- * would not be triggered by internal methods calls.
- */
 @Repository
 class GamePersistence {
 

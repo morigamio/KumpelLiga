@@ -4,7 +4,6 @@ type Props = {
   mood: 'happy' | 'sad' | 'starry';
 };
 
-// The hand-drawn smileys from the result cards in the design sheet: green happy, red sad, green with star eyes.
 const Smiley = ({mood}: Props) => {
   const color = mood === 'sad' ? '#b8322a' : '#2f6f4f';
   if (mood === 'starry') {

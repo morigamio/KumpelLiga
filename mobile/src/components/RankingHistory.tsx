@@ -8,24 +8,19 @@ import MetricChips from './sub/MetricChips';
 type Props = {
   lines: RankingHistoryLine[] | null;
   myName: string | null;
-  // Kept by the league screen and shared with the Tabelle tab, so both show the same metric.
   metric: RankingSort;
   onMetricChange: (metric: RankingSort) => void;
 };
 
-// Same colors as the web chart. A member keeps a color by position; the server sends members in join order.
 const LINE_COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#4a3aa7', '#e34948'];
 const OTHER_COLOR = '#9a958a';
 
 const CHART_HEIGHT = 240;
-// Room around the plot area for the axis labels.
 const MARGIN = {left: 36, right: 12, top: 14, bottom: 26};
-// Without any points yet the axis still needs a scale, so it shows 0 to 100.
 const EMPTY_MAX = 100;
 
 const colorAt = (index: number) => (index < LINE_COLORS.length ? LINE_COLORS[index] : OTHER_COLOR);
 
-// Round axis values from 0 to just above max, about four steps (like the web chart).
 const niceTicks = (max: number) => {
   const raw = max / 4;
   const power = Math.pow(10, Math.floor(Math.log10(raw)));
@@ -39,7 +34,6 @@ const niceTicks = (max: number) => {
 
 const formatTick = (value: number) => String(Number(value.toFixed(2))).replace('.', ',');
 
-// The Verlauf tab: the two metric chips, a line chart with one line per member over the gamedays, and a legend below.
 const RankingHistory = ({lines, myName, metric, onMetricChange}: Props) => {
   const [width, setWidth] = useState(0);
 
@@ -76,7 +70,6 @@ const Chart = ({lines, myName, width}: ChartProps) => {
   const plotWidth = width - MARGIN.left - MARGIN.right;
   const plotHeight = CHART_HEIGHT - MARGIN.top - MARGIN.bottom;
   const bottom = MARGIN.top + plotHeight;
-  // All lines have the same length: one value per gameday.
   const gamedayCount = lines.length > 0 ? lines[0].values.length : 0;
 
   const highest = Math.max(0, ...lines.flatMap(line => line.values));
@@ -86,10 +79,8 @@ const Chart = ({lines, myName, width}: ChartProps) => {
   const xAt = (index: number) => MARGIN.left + (gamedayCount === 1 ? plotWidth / 2 : (index * plotWidth) / (gamedayCount - 1));
   const yAt = (value: number) => bottom - (value / top) * plotHeight;
 
-  // Gameday numbers keep about 22 px apart; with many gamedays only every second, third, ... one is written.
   const labelEvery = gamedayCount > 1 ? Math.max(1, Math.ceil(22 / (plotWidth / (gamedayCount - 1)))) : 1;
 
-  // My line is drawn last, so it lies on top of the others.
   const ordered = lines.map((line, index) => ({line, color: colorAt(index), isMine: line.name === myName}))
     .sort((a, b) => Number(a.isMine) - Number(b.isMine));
 
@@ -114,7 +105,6 @@ const Chart = ({lines, myName, width}: ChartProps) => {
 
       {ordered.map(({line, color, isMine}) =>
         gamedayCount === 0 ? (
-          // No settled bets yet: every member lies flat on 0 across the whole width.
           <Line key={line.participantId} x1={MARGIN.left} x2={width - MARGIN.right} y1={bottom} y2={bottom} stroke={color} strokeWidth={isMine ? 3.5 : 2} />
         ) : (
           <Polyline
@@ -128,7 +118,6 @@ const Chart = ({lines, myName, width}: ChartProps) => {
           />
         ),
       )}
-      {/* A dot at the end of each line marks the latest gameday. */}
       {gamedayCount > 0 && ordered.map(({line, color, isMine}) => (
         <Circle key={`end-${line.participantId}`} cx={xAt(gamedayCount - 1)} cy={yAt(line.values[gamedayCount - 1])} r={isMine ? 4.5 : 3.5} fill={color} />
       ))}

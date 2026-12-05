@@ -19,7 +19,6 @@ const HomeScreen = () => {
   const [error, setError] = useState('');
   const [sheet, setSheet] = useState<SheetMode | null>(null);
 
-  // Loads my name and my leagues from the server.
   const load = useCallback(async () => {
     try {
       const name = await getMyName();
@@ -28,7 +27,6 @@ const HomeScreen = () => {
       setError('');
     } catch (e) {
       if (e instanceof NotLoggedInError) {
-        // Forget the invalid token first, otherwise the login screen would auto-login straight back here.
         await deleteToken();
         router.replace('/');
         return;
@@ -39,12 +37,10 @@ const HomeScreen = () => {
     }
   }, []);
 
-  // Runs once when Home opens.
   useEffect(() => {
     load();
   }, [load]);
 
-  // Pull-to-refresh: drag the list down to reload.
   const refresh = async () => {
     setRefreshing(true);
     await load();
@@ -56,7 +52,6 @@ const HomeScreen = () => {
     load();
   };
 
-  // Logging out is client-side only: forget the token and go back to login.
   const logout = () => {
     Alert.alert(myName, 'Möchtest du dich abmelden?', [
       {text: 'Abbrechen', style: 'cancel'},

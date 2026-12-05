@@ -7,7 +7,6 @@ import MetricChips from './sub/MetricChips';
 type Props = {
   ranking: Participant[] | null;
   myName: string | null;
-  // Kept by the league screen, so the chosen chip survives switching tabs.
   sortBy: RankingSort;
   onSortChange: (sortBy: RankingSort) => void;
 };
@@ -17,7 +16,6 @@ const valueOf = (participant: Participant, sortBy: RankingSort) =>
 
 const formatPoints = (points: number) => points.toFixed(2).replace('.', ',');
 
-// The list comes sorted from the server. Members with the same value share a rank, the next one skips ahead (1, 2, 2, 4).
 const rankAll = (ranking: Participant[], sortBy: RankingSort) => {
   const ranks: number[] = [];
   ranking.forEach((participant, index) => {
@@ -27,7 +25,6 @@ const rankAll = (ranking: Participant[], sortBy: RankingSort) => {
   return ranks;
 };
 
-// The Tabelle tab: two chips to choose the metric, then one row per member with rank, name and value.
 const Ranking = ({ranking, myName, sortBy, onSortChange}: Props) => {
   const ranks = ranking ? rankAll(ranking, sortBy) : [];
 
@@ -39,7 +36,6 @@ const Ranking = ({ranking, myName, sortBy, onSortChange}: Props) => {
         <ScrollView contentContainerStyle={styles.rows}>
           {ranking.map((participant, index) => (
             <View key={participant.id} style={styles.row}>
-              {/* My own row gets the green highlighter swipe from the design. */}
               {participant.name === myName && <Highlighter color="rgba(186, 224, 140, 0.75)" />}
               <HandText style={styles.rank}>{ranks[index]}.</HandText>
               <HandText style={styles.name} numberOfLines={1}>{participant.name}</HandText>

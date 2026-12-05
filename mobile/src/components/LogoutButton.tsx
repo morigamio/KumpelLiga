@@ -5,7 +5,6 @@ type Props = {
   onPress: () => void;
 };
 
-// Round hand-drawn button with a door and an arrow walking out of it, top right on Home.
 const LogoutButton = ({onPress}: Props) => {
   return (
     <Pressable style={styles.button} onPress={onPress} accessibilityLabel="Abmelden">

@@ -20,11 +20,11 @@ public class Participant {
 
     @ManyToOne
     private Account account;
-    private String name; // convenience
+    private String name;
 
     @ManyToOne
     private League league;
-    private String leagueName; // convenience
+    private String leagueName;
 
     @Enumerated(EnumType.STRING)
     private Status status;

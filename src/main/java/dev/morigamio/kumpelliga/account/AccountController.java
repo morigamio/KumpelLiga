@@ -31,7 +31,7 @@ class AccountController {
 
     @PatchMapping("/account")
     ReadAccountDTO changeAccountDetails(@RequestBody ChangeAccountDTO data, Principal principal) {
-        return null; // implement later
+        return null;
     }
 
     @DeleteMapping("/account")

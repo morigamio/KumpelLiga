@@ -9,7 +9,6 @@ const PATHS = {
   right: 'M3 3 C 7 7, 10 9, 11 11 C 9 14, 6 16, 3 19',
 };
 
-// Hand-drawn chevron pointing left or right.
 const SketchArrow = ({direction}: Props) => {
   return (
     <Svg width={14} height={22} viewBox="0 0 14 22" fill="none">

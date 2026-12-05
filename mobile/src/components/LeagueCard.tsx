@@ -12,7 +12,6 @@ type Props = {
   onPress: () => void;
 };
 
-// Slightly different corners per card, so the list looks hand-drawn rather than copy-pasted.
 const WOBBLES = [
   {borderTopLeftRadius: 18, borderTopRightRadius: 12, borderBottomRightRadius: 20, borderBottomLeftRadius: 14},
   {borderTopLeftRadius: 12, borderTopRightRadius: 20, borderBottomRightRadius: 14, borderBottomLeftRadius: 18},

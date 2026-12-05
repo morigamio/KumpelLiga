@@ -1,6 +1,5 @@
 import {BASE_URL} from './client';
 
-// Logs in and returns the JWT. Throws an Error with a German message the UI can show.
 export const login = async (name: string, password: string): Promise<string> => {
   const response = await fetch(`${BASE_URL}/session`, {
     method: 'POST',

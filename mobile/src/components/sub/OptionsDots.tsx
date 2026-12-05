@@ -1,6 +1,5 @@
 import Svg, {Ellipse} from 'react-native-svg';
 
-// Three slightly uneven ink dots, the hand-drawn "⋯" for an options menu.
 const OptionsDots = () => (
   <Svg width={28} height={10} viewBox="0 0 28 10" fill="#26262b">
     <Ellipse cx={4} cy={5.5} rx={3.2} ry={3} />
