@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {Pressable, ScrollView, StyleSheet, View} from 'react-native';
 import SketchArrow from './sub/SketchArrow';
 import GameCard from './GameCard';
 import {Game, getGamesByGameday} from '../api/games';
@@ -59,9 +59,7 @@ const Gameday = ({gameday, canGoBack, canGoForward, myBetsByGame, onPick, onDoub
       </View>
 
       <ScrollView contentContainerStyle={styles.games}>
-        {games === null
-          ? <Text style={styles.loading}>Lade Spieltag…</Text>
-          : games.map((game, index) => <GameCard key={game.id} game={game} index={index} bet={myBetsByGame[game.id]} isDoubleUsed={isDoubleUsed} onPick={onPick} onDouble={onDouble} />)}
+        {(games ?? []).map((game, index) => <GameCard key={game.id} game={game} index={index} bet={myBetsByGame[game.id]} isDoubleUsed={isDoubleUsed} onPick={onPick} onDouble={onDouble} />)}
       </ScrollView>
     </View>
   );
@@ -95,12 +93,6 @@ const styles = StyleSheet.create({
   },
   games: {
     paddingBottom: 24,
-  },
-  loading: {
-    marginTop: 20,
-    fontFamily: 'Nunito_400Regular',
-    fontSize: 15,
-    color: '#5a5850',
   },
 });
 

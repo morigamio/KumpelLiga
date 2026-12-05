@@ -115,12 +115,7 @@ const LeagueScreen = () => {
         <Ranking leagueId={id} sortBy={selectedMetric} onSortChange={setSelectedMetric} />
       ) : activeTab === 'Verlauf' ? (
         <RankingHistory leagueId={id} metric={selectedMetric} onMetricChange={setSelectedMetric} />
-      ) : gameday === null || gamedayCount === null ? (
-        // Without gameday and gameday count there is nothing to switch between: one centered hint instead of the whole tab.
-        <View style={styles.loading}>
-          <HandText style={styles.loadingText}>Lade Spieldaten…</HandText>
-        </View>
-      ) : (
+      ) : gameday === null || gamedayCount === null ? null : (
         <Gameday gameday={gameday} canGoBack={gameday > 1} canGoForward={gameday < gamedayCount} myBetsByGame={myBetsByGame} onPick={pick} onDouble={toggleDouble} onChange={setGameday} />
       )}
     </View>
@@ -199,18 +194,6 @@ const styles = StyleSheet.create({
   },
   activeTabText: {
     color: '#26262b',
-  },
-  // Positioned against the whole screen: the hint sits at about a third of the page height.
-  loading: {
-    position: 'absolute',
-    top: '33%',
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-  },
-  loadingText: {
-    fontSize: 24,
-    color: '#5a5850',
   },
 });
 

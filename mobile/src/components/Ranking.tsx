@@ -62,11 +62,7 @@ const Ranking = ({leagueId, sortBy, onSortChange}: Props) => {
     <View style={styles.ranking}>
       <MetricChips selected={sortBy} onSelect={onSortChange} />
 
-      {ranking === null ? (
-        <View style={styles.loading}>
-          <HandText style={styles.loadingText}>Lade Tabelle…</HandText>
-        </View>
-      ) : (
+      {ranking !== null && (
         <ScrollView contentContainerStyle={styles.rows}>
           {ranking.map((participant, index) => (
             <View key={participant.id} style={styles.row}>
@@ -86,17 +82,6 @@ const Ranking = ({leagueId, sortBy, onSortChange}: Props) => {
 const styles = StyleSheet.create({
   ranking: {
     flex: 1,
-  },
-  loading: {
-    position: 'absolute',
-    top: '25%',
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-  },
-  loadingText: {
-    fontSize: 24,
-    color: '#5a5850',
   },
   rows: {
     paddingTop: 12,

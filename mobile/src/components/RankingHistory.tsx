@@ -72,11 +72,7 @@ const RankingHistory = ({leagueId, metric, onMetricChange}: Props) => {
     <View style={styles.history}>
       <MetricChips selected={metric} onSelect={onMetricChange} />
 
-      {lines === null ? (
-        <View style={styles.loading}>
-          <HandText style={styles.loadingText}>Lade Verlauf…</HandText>
-        </View>
-      ) : (
+      {lines !== null && (
         <ScrollView contentContainerStyle={styles.content}>
           <View onLayout={event => setWidth(event.nativeEvent.layout.width)}>
             {width > 0 && <Chart lines={lines} myName={myName} width={width} />}
@@ -168,17 +164,6 @@ const Chart = ({lines, myName, width}: ChartProps) => {
 const styles = StyleSheet.create({
   history: {
     flex: 1,
-  },
-  loading: {
-    position: 'absolute',
-    top: '25%',
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-  },
-  loadingText: {
-    fontSize: 24,
-    color: '#5a5850',
   },
   content: {
     paddingTop: 16,
