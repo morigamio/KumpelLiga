@@ -1,13 +1,12 @@
-import {useEffect, useState} from 'react';
 import {ScrollView, StyleSheet, View} from 'react-native';
-import {getRanking, Participant, RankingSort} from '../api/leagues';
-import {getMyName} from '../api/account';
+import {Participant, RankingSort} from '../api/leagues';
 import HandText from './sub/HandText';
 import Highlighter from './sub/Highlighter';
 import MetricChips from './sub/MetricChips';
 
 type Props = {
-  leagueId: string;
+  ranking: Participant[] | null;
+  myName: string | null;
   // Kept by the league screen, so the chosen chip survives switching tabs.
   sortBy: RankingSort;
   onSortChange: (sortBy: RankingSort) => void;
@@ -29,33 +28,7 @@ const rankAll = (ranking: Participant[], sortBy: RankingSort) => {
 };
 
 // The Tabelle tab: two chips to choose the metric, then one row per member with rank, name and value.
-// It loads the ranking itself, every time it appears and every time the chip changes; nothing is kept in memory.
-const Ranking = ({leagueId, sortBy, onSortChange}: Props) => {
-  // null while the ranking is still loading.
-  const [ranking, setRanking] = useState<Participant[] | null>(null);
-  const [myName, setMyName] = useState<string | null>(null);
-
-  // A response that arrives after the chip has changed again is ignored, so only the chosen order is shown.
-  useEffect(() => {
-    setRanking(null);
-    let isCurrent = true;
-    getRanking(leagueId, sortBy)
-      .then(loaded => {
-        if (isCurrent) {
-          setRanking(loaded);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      isCurrent = false;
-    };
-  }, [leagueId, sortBy]);
-
-  // Needed to find my own row.
-  useEffect(() => {
-    getMyName().then(setMyName).catch(() => setMyName(null));
-  }, []);
-
+const Ranking = ({ranking, myName, sortBy, onSortChange}: Props) => {
   const ranks = ranking ? rankAll(ranking, sortBy) : [];
 
   return (

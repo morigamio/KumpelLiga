@@ -1,13 +1,13 @@
-import {useEffect, useState} from 'react';
+import {useState} from 'react';
 import {ScrollView, StyleSheet, View} from 'react-native';
 import Svg, {Circle, Line, Polyline, Text as SvgText} from 'react-native-svg';
-import {getRankingHistory, RankingHistoryLine, RankingSort} from '../api/leagues';
-import {getMyName} from '../api/account';
+import {RankingHistoryLine, RankingSort} from '../api/leagues';
 import HandText from './sub/HandText';
 import MetricChips from './sub/MetricChips';
 
 type Props = {
-  leagueId: string;
+  lines: RankingHistoryLine[] | null;
+  myName: string | null;
   // Kept by the league screen and shared with the Tabelle tab, so both show the same metric.
   metric: RankingSort;
   onMetricChange: (metric: RankingSort) => void;
@@ -40,33 +40,8 @@ const niceTicks = (max: number) => {
 const formatTick = (value: number) => String(Number(value.toFixed(2))).replace('.', ',');
 
 // The Verlauf tab: the two metric chips, a line chart with one line per member over the gamedays, and a legend below.
-// It loads the history itself, every time it appears and every time the chip changes; nothing is kept in memory.
-const RankingHistory = ({leagueId, metric, onMetricChange}: Props) => {
-  // null while the history is still loading.
-  const [lines, setLines] = useState<RankingHistoryLine[] | null>(null);
-  const [myName, setMyName] = useState<string | null>(null);
+const RankingHistory = ({lines, myName, metric, onMetricChange}: Props) => {
   const [width, setWidth] = useState(0);
-
-  // A response that arrives after the chip has changed again is ignored, so only the chosen metric is shown.
-  useEffect(() => {
-    setLines(null);
-    let isCurrent = true;
-    getRankingHistory(leagueId, metric)
-      .then(loaded => {
-        if (isCurrent) {
-          setLines(loaded);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      isCurrent = false;
-    };
-  }, [leagueId, metric]);
-
-  // Needed to draw my own line thicker.
-  useEffect(() => {
-    getMyName().then(setMyName).catch(() => setMyName(null));
-  }, []);
 
   return (
     <View style={styles.history}>

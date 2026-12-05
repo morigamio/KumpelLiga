@@ -11,6 +11,7 @@ import {Game, getCurrentGameday, getGamedayCount} from '../api/games';
 import {Bet, changeBet, deleteBet, doubleBet, getMyBets, placeBet, Prediction, undoubleBet} from '../api/bets';
 import HandText from '../components/sub/HandText';
 import OptionsDots from '../components/sub/OptionsDots';
+import useLeagueData from '../hooks/useLeagueData';
 
 const LeagueScreen = () => {
   const {id} = useLocalSearchParams<{id: string}>();
@@ -22,6 +23,7 @@ const LeagueScreen = () => {
   const [selectedMetric, setSelectedMetric] = useState<RankingSort>('total');
   // My bets in this league, keyed by game id, so every card finds its own bet directly.
   const [myBetsByGame, setMyBetsByGame] = useState<Record<number, Bet>>({});
+  const {games, ranking, history, myName} = useLeagueData(id, activeTab, gameday, selectedMetric);
 
   // Loads the league once when the screen opens (and again if the id changes).
   useEffect(() => {
@@ -112,11 +114,11 @@ const LeagueScreen = () => {
       </View>
 
       {activeTab === 'Tabelle' ? (
-        <Ranking leagueId={id} sortBy={selectedMetric} onSortChange={setSelectedMetric} />
+        <Ranking ranking={ranking} myName={myName} sortBy={selectedMetric} onSortChange={setSelectedMetric} />
       ) : activeTab === 'Verlauf' ? (
-        <RankingHistory leagueId={id} metric={selectedMetric} onMetricChange={setSelectedMetric} />
+        <RankingHistory lines={history} myName={myName} metric={selectedMetric} onMetricChange={setSelectedMetric} />
       ) : gameday === null || gamedayCount === null ? null : (
-        <Gameday gameday={gameday} canGoBack={gameday > 1} canGoForward={gameday < gamedayCount} myBetsByGame={myBetsByGame} onPick={pick} onDouble={toggleDouble} onChange={setGameday} />
+        <Gameday gameday={gameday} games={games}canGoBack={gameday > 1} canGoForward={gameday < gamedayCount} myBetsByGame={myBetsByGame} onPick={pick} onDouble={toggleDouble} onChange={setGameday} />
       )}
     </View>
   );
