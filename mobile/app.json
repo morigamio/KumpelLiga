@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "mobile",
+    "name": "Kumpel Liga",
     "slug": "mobile",
     "scheme": "kumpelliga",
     "version": "1.0.0",
@@ -11,10 +11,10 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.kumpelliga.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#fffad9",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
@@ -27,6 +27,13 @@
       "expo-secure-store",
       "expo-router",
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "104c3214-402f-46bc-8efe-cd97215a66e2"
+      }
+    },
+    "owner": "morigamio"
   }
 }
